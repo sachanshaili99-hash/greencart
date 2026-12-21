@@ -118,7 +118,7 @@ const ProductList = () => {
         {editingProduct && (
           <form
             onSubmit={handleUpdate}
-            className="mb-6 max-w-4xl w-full rounded-md border border-gray-300 bg-white p-5"
+            className="mb-6 max-w-4xl w-full rounded-md border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 p-5"
           >
             <h3 className="text-lg font-semibold mb-4">Edit Product</h3>
 
@@ -132,7 +132,7 @@ const ProductList = () => {
                   onChange={(e) =>
                     setFormData({ ...formData, name: e.target.value })
                   }
-                  className="w-full border rounded p-2 mt-1"
+                  className="w-full border dark:border-gray-700 bg-white dark:bg-gray-800 dark:text-gray-100 rounded p-2 mt-1"
                 />
               </div>
 
@@ -145,7 +145,7 @@ const ProductList = () => {
                   onChange={(e) =>
                     setFormData({ ...formData, category: e.target.value })
                   }
-                  className="w-full border rounded p-2 mt-1"
+                  className="w-full border dark:border-gray-700 bg-white dark:bg-gray-800 dark:text-gray-100 rounded p-2 mt-1"
                 />
               </div>
 
@@ -159,7 +159,7 @@ const ProductList = () => {
                   onChange={(e) =>
                     setFormData({ ...formData, price: e.target.value })
                   }
-                  className="w-full border rounded p-2 mt-1"
+                  className="w-full border dark:border-gray-700 bg-white dark:bg-gray-800 dark:text-gray-100 rounded p-2 mt-1"
                 />
               </div>
 
@@ -173,7 +173,7 @@ const ProductList = () => {
                   onChange={(e) =>
                     setFormData({ ...formData, offerPrice: e.target.value })
                   }
-                  className="w-full border rounded p-2 mt-1"
+                  className="w-full border dark:border-gray-700 bg-white dark:bg-gray-800 dark:text-gray-100 rounded p-2 mt-1"
                 />
               </div>
 
@@ -185,7 +185,7 @@ const ProductList = () => {
                   onChange={(e) =>
                     setFormData({ ...formData, description: e.target.value })
                   }
-                  className="w-full border rounded p-2 mt-1"
+                  className="w-full border dark:border-gray-700 bg-white dark:bg-gray-800 dark:text-gray-100 rounded p-2 mt-1"
                 />
               </div>
             </div>
@@ -202,7 +202,7 @@ const ProductList = () => {
               <button
                 type="button"
                 onClick={() => setEditingProduct(null)}
-                className="border border-gray-400 px-5 py-2 rounded"
+                className="border border-gray-400 dark:border-gray-600 dark:text-gray-200 px-5 py-2 rounded"
               >
                 Cancel
               </button>
@@ -210,9 +210,9 @@ const ProductList = () => {
           </form>
         )}
 
-        <div className="flex flex-col items-center max-w-5xl w-full overflow-x-auto rounded-md bg-white border border-gray-500/20">
+        <div className="flex flex-col items-center max-w-5xl w-full overflow-x-auto rounded-md bg-white dark:bg-gray-900 border border-gray-500/20 dark:border-gray-700">
           <table className="table-auto w-full">
-            <thead className="text-gray-900 text-sm text-left">
+            <thead className="text-gray-900 dark:text-gray-100 text-sm text-left">
               <tr>
                 <th className="px-4 py-3 font-semibold">Product</th>
                 <th className="px-4 py-3 font-semibold">Category</th>
@@ -222,12 +222,12 @@ const ProductList = () => {
               </tr>
             </thead>
 
-            <tbody className="text-sm text-gray-500">
+            <tbody className="text-sm text-gray-500 dark:text-gray-300">
               {products.map((product) => (
-                <tr key={product._id} className="border-t border-gray-500/20">
+                <tr key={product._id} className="border-t border-gray-500/20 dark:border-gray-700">
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-3 min-w-40">
-                      <div className="border border-gray-300 rounded overflow-hidden shrink-0">
+                      <div className="border border-gray-300 dark:border-gray-700 rounded overflow-hidden shrink-0">
                         <img
                           src={resolveImage(product.image?.[0])}
                           alt={product.name}
@@ -254,7 +254,7 @@ const ProductList = () => {
                         type="checkbox"
                         className="sr-only peer"
                       />
-                      <div className="w-12 h-7 bg-slate-300 rounded-full peer peer-checked:bg-blue-600 transition-colors"></div>
+                      <div className="w-12 h-7 bg-slate-300 dark:bg-slate-600 rounded-full peer peer-checked:bg-blue-600 transition-colors"></div>
                       <span className="absolute left-1 top-1 w-5 h-5 bg-white rounded-full transition-transform peer-checked:translate-x-5"></span>
                     </label>
                   </td>

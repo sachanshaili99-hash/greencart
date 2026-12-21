@@ -463,3 +463,139 @@ test('User registration, cart, address, COD order, and newsletter work end-to-en
         Subscriber.create = orig.subCreate;
     }
 });
+
+test('Forgot/reset password validates input, handles missing SMTP safely, and enforces single-use expiring hashed tokens', async () => {
+    delete process.env.RESEND_API_KEY;
+    delete process.env.EMAIL_FROM;
+    delete process.env.SMTP_HOST;
+    delete process.env.SMTP_PORT;
+    delete process.env.SMTP_USER;
+    delete process.env.SMTP_PASS;
+
+    // 1. Rejects invalid email
+    const badEmail = await request('/api/user/forgot-password', {
+        method: 'POST',
+        body: JSON.stringify({ email: 'not-an-email' }),
+    });
+    assert.equal(badEmail.status, 400);
+
+    // 2. Fails gracefully with 503 when SMTP/email API is not configured
+    const noSmtp = await request('/api/user/forgot-password', {
+        method: 'POST',
+        body: JSON.stringify({ email: 'nobody@example.com' }),
+    });
+    assert.equal(noSmtp.status, 503);
+    assert.equal(noSmtp.json.success, false);
+
+    // 2b. Accepts Resend HTTPS API config without SMTP vars (generic response for unknown email)
+    process.env.RESEND_API_KEY = 're_test_placeholder';
+    process.env.EMAIL_FROM = 'GreenCart <no-reply@example.com>';
+    const origFindOneForResend = User.findOne;
+    try {
+        User.findOne = () => Promise.resolve(null);
+        const resendRes = await request('/api/user/forgot-password', {
+            method: 'POST',
+            body: JSON.stringify({ email: 'unknown-resend@example.com' }),
+        });
+        assert.equal(resendRes.status, 200);
+        assert.equal(resendRes.json.success, true);
+    } finally {
+        User.findOne = origFindOneForResend;
+        delete process.env.RESEND_API_KEY;
+        delete process.env.EMAIL_FROM;
+    }
+
+    // 3. Rejects short password / missing token
+    const badReset = await request('/api/user/reset-password', {
+        method: 'POST',
+        body: JSON.stringify({ token: 'abc', password: '123' }),
+    });
+    assert.equal(badReset.status, 400);
+
+    // 4. Generic response when SMTP is configured and email does not exist
+    process.env.SMTP_HOST = 'smtp.example.com';
+    process.env.SMTP_PORT = '587';
+    process.env.SMTP_USER = 'user@example.com';
+    process.env.SMTP_PASS = 'pass';
+
+    const origFindOne = User.findOne;
+    const rawToken = crypto.randomBytes(32).toString('hex');
+    const hashedToken = crypto.createHash('sha256').update(rawToken).digest('hex');
+
+    const storedUser = {
+        email: 'resetme@example.com',
+        password: 'old-hashed-password',
+        resetPasswordToken: hashedToken,
+        resetPasswordExpires: new Date(Date.now() + 15 * 60 * 1000),
+        saved: false,
+        async save() {
+            this.saved = true;
+        },
+    };
+
+    try {
+        User.findOne = (q) => {
+            if (q.email) {
+                return Promise.resolve(null);
+            }
+            const match =
+                q.resetPasswordToken === storedUser.resetPasswordToken &&
+                storedUser.resetPasswordExpires instanceof Date &&
+                storedUser.resetPasswordExpires > q.resetPasswordExpires.$gt
+                    ? storedUser
+                    : null;
+            return {
+                select: async () => match,
+            };
+        };
+
+        const unknownRes = await request('/api/user/forgot-password', {
+            method: 'POST',
+            body: JSON.stringify({ email: 'unknown@example.com' }),
+        });
+        assert.equal(unknownRes.status, 200);
+        assert.equal(unknownRes.json.success, true);
+
+        // 5. Rejects invalid token
+        const invalidTokRes = await request('/api/user/reset-password', {
+            method: 'POST',
+            body: JSON.stringify({ token: 'wrong-token', password: 'newpassword123' }),
+        });
+        assert.equal(invalidTokRes.status, 400);
+
+        // 6. Rejects expired token
+        storedUser.resetPasswordExpires = new Date(Date.now() - 1000);
+        const expiredRes = await request('/api/user/reset-password', {
+            method: 'POST',
+            body: JSON.stringify({ token: rawToken, password: 'newpassword123' }),
+        });
+        assert.equal(expiredRes.status, 400);
+
+        // 7. Accepts valid token, updates password hash, and clears token (single-use)
+        storedUser.resetPasswordExpires = new Date(Date.now() + 15 * 60 * 1000);
+        const okRes = await request('/api/user/reset-password', {
+            method: 'POST',
+            body: JSON.stringify({ token: rawToken, password: 'newpassword123' }),
+        });
+        assert.equal(okRes.status, 200);
+        assert.equal(okRes.json.success, true);
+        assert.equal(storedUser.saved, true);
+        assert.notEqual(storedUser.password, 'old-hashed-password');
+        assert.notEqual(storedUser.password, 'newpassword123');
+        assert.equal(storedUser.resetPasswordToken, undefined);
+        assert.equal(storedUser.resetPasswordExpires, undefined);
+
+        // 8. Reusing the same token fails
+        const reuseRes = await request('/api/user/reset-password', {
+            method: 'POST',
+            body: JSON.stringify({ token: rawToken, password: 'anotherpassword123' }),
+        });
+        assert.equal(reuseRes.status, 400);
+    } finally {
+        User.findOne = origFindOne;
+        delete process.env.SMTP_HOST;
+        delete process.env.SMTP_PORT;
+        delete process.env.SMTP_USER;
+        delete process.env.SMTP_PASS;
+    }
+});

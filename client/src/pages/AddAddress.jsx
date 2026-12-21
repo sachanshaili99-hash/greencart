@@ -11,7 +11,7 @@ const InputField = ({ type, placeholder, name, handleChange, address }) => (
         value={address[name]}
         onChange={handleChange}
         required
-        className="w-full border border-gray-300 rounded px-3 py-2 outline-none focus:border-primary"
+        className="w-full border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-800 dark:text-gray-100 dark:placeholder-gray-400 rounded px-3 py-2 outline-none focus:border-primary"
     />
 );
 
@@ -67,7 +67,7 @@ const AddAddress = () => {
 
     return (
         <div className='mt-16 pb-16'>
-            <p className='text-2xl md:text-3xl text-gray-500'>
+            <p className='text-2xl md:text-3xl text-gray-500 dark:text-gray-400'>
                 Add Shipping{' '}
                 <span className='font-semibold text-primary'>
                     Address

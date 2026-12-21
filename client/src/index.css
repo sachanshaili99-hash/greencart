@@ -2,6 +2,7 @@
 
 
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 *{
   font-family:'Courier New', Courier, monospace
 }
@@ -12,5 +13,9 @@
 
 .no-scrollbar::-webkit-scrollbar{
   display: none;
-}  
+}
+
+html.dark {
+  color-scheme: dark;
+}
 

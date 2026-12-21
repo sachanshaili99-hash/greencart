@@ -2,13 +2,13 @@ import { assets, footerLinks } from "../assets/assets";
 
 const Footer = () => {
   return (
-    <div className="px-6 md:px-16 lg:px-24 xl:px-32 mt-24 bg-primary/10">
+    <div className="px-6 md:px-16 lg:px-24 xl:px-32 mt-24 bg-primary/10 dark:bg-gray-900 dark:border-t dark:border-gray-800">
 
-      <div className="flex flex-col md:flex-row items-start justify-between gap-10 py-10 border-b border-gray-500/30 text-gray-500">
+      <div className="flex flex-col md:flex-row items-start justify-between gap-10 py-10 border-b border-gray-500/30 dark:border-gray-700 text-gray-500 dark:text-gray-400">
 
         <div>
           <img
-            className="w-34 md:w-32"
+            className="w-34 md:w-32 dark:bg-white dark:px-2 dark:py-0.5 dark:rounded-md"
             src={assets.logo}
             alt="logo"
           />
@@ -23,7 +23,7 @@ const Footer = () => {
 
           {footerLinks.map((section, index) => (
             <div key={index}>
-              <h3 className="font-semibold text-base text-gray-900 md:mb-5 mb-2">
+              <h3 className="font-semibold text-base text-gray-900 dark:text-gray-100 md:mb-5 mb-2">
                 {section.title}
               </h3>
 
@@ -45,7 +45,7 @@ const Footer = () => {
         </div>
       </div>
 
-      <p className="py-4 text-center text-sm md:text-base text-gray-500/80">
+      <p className="py-4 text-center text-sm md:text-base text-gray-500/80 dark:text-gray-400">
         Copyright {new Date().getFullYear()} © GreatStack.dev All Right Reserved.
       </p>
 

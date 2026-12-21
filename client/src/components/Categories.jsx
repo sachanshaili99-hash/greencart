@@ -30,7 +30,7 @@ const Categories = () => {
                             className='group-hover:scale-108 transition max-w-28'
                         />
 
-                        <p className='text-sm font-medium'>
+                        <p className='text-sm font-medium dark:text-gray-900'>
                             {category.text}
                         </p>
                     </div>

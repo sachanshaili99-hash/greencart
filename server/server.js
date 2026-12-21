@@ -103,6 +103,8 @@ app.get('/api/health', (_req, res) => {
 // API Routes
 app.use('/api/user/login', authLimiter);
 app.use('/api/user/register', authLimiter);
+app.use('/api/user/forgot-password', authLimiter);
+app.use('/api/user/reset-password', authLimiter);
 app.use('/api/seller/login', authLimiter);
 app.use('/api/newsletter/subscribe', authLimiter);
 

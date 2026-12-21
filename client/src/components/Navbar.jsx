@@ -17,6 +17,8 @@ const Navbar = () => {
         setSearchQuery,
         searchQuery,
         getCartCount,
+        theme,
+        toggleTheme,
         axios
     } = useAppContext()
 
@@ -44,43 +46,70 @@ const Navbar = () => {
     }, [searchQuery])
 
     return (
-        <nav className="flex items-center justify-between px-6 md:px-16 lg:px-24 xl:px-32 py-4 border-b border-gray-300 bg-white relative">
+        <nav className="flex items-center justify-between px-6 md:px-16 lg:px-24 xl:px-32 py-4 border-b border-gray-300 dark:border-gray-800 bg-white dark:bg-gray-900 transition-colors relative">
 
             {/* Logo */}
             <NavLink to="/" onClick={() => setOpen(false)}>
                 <img
                     src={assets.logo}
                     alt="logo"
-                    className="h-9"
+                    className="h-9 dark:bg-white dark:px-2 dark:py-0.5 dark:rounded-md"
                 />
             </NavLink>
 
             {/* Desktop Menu */}
-            <div className="hidden sm:flex items-center gap-8">
+            <div className="hidden sm:flex items-center gap-8 dark:text-gray-200">
                 <NavLink to="/">Home</NavLink>
                 <NavLink to="/products">All Products</NavLink>
                 <NavLink to="/contact">Contact</NavLink>
             </div>
 
             {/* Search */}
-            <div className="hidden lg:flex items-center gap-2 border border-gray-300 px-3 rounded-full">
+            <div className="hidden lg:flex items-center gap-2 border border-gray-300 dark:border-gray-700 dark:bg-gray-800 px-3 rounded-full">
                 <input
                     onChange={(e) => setSearchQuery(e.target.value)}
                     value={searchQuery}
                     type="text"
                     placeholder="Search products"
-                    className="py-1.5 w-full bg-transparent outline-none placeholder-gray-500"
+                    className="py-1.5 w-full bg-transparent outline-none placeholder-gray-500 dark:placeholder-gray-400 dark:text-gray-100"
                 />
 
                 <img
                     src={assets.search_icon}
                     alt="search"
-                    className="w-4 h-4"
+                    className="w-4 h-4 dark:invert"
                 />
             </div>
 
-            {/* Cart and Login */}
+            {/* Cart, Theme Toggle and Login */}
             <div className="flex items-center gap-5">
+
+                {/* Theme Toggle */}
+                <button
+                    type="button"
+                    onClick={toggleTheme}
+                    aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+                    title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+                    className="p-2 rounded-full border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-yellow-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors cursor-pointer"
+                >
+                    {theme === 'dark' ? (
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5">
+                            <circle cx="12" cy="12" r="4" />
+                            <path d="M12 2v2" />
+                            <path d="M12 20v2" />
+                            <path d="m4.93 4.93 1.41 1.41" />
+                            <path d="m17.66 17.66 1.41 1.41" />
+                            <path d="M2 12h2" />
+                            <path d="M20 12h2" />
+                            <path d="m6.34 17.66-1.41 1.41" />
+                            <path d="m19.07 4.93-1.41 1.41" />
+                        </svg>
+                    ) : (
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                        </svg>
+                    )}
+                </button>
 
                 {/* Cart Icon */}
                 <div
@@ -90,7 +119,7 @@ const Navbar = () => {
                     <img
                         src={assets.nav_cart_icon}
                         alt="cart"
-                        className="w-6"
+                        className="w-6 dark:invert"
                     />
 
                     <span className="absolute -top-2 -right-2 bg-primary text-white text-xs w-5 h-5 rounded-full flex items-center justify-center">
@@ -108,18 +137,18 @@ const Navbar = () => {
                             className="w-10 cursor-pointer"
                         />
 
-                        <ul className="hidden group-hover:block absolute top-10 right-0 bg-white shadow border border-gray-200 rounded-md py-2 w-32 z-50">
+                        <ul className="hidden group-hover:block absolute top-10 right-0 bg-white dark:bg-gray-900 shadow border border-gray-200 dark:border-gray-700 rounded-md py-2 w-32 z-50 dark:text-gray-200">
 
                             <li
                                 onClick={() => navigate('/my-orders')}
-                                className="px-4 py-2 cursor-pointer hover:bg-gray-100"
+                                className="px-4 py-2 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-800"
                             >
                                 My Orders
                             </li>
 
                             <li
                                 onClick={logout}
-                                className="px-4 py-2 cursor-pointer hover:bg-gray-100"
+                                className="px-4 py-2 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-800"
                             >
                                 Logout
                             </li>
@@ -144,7 +173,7 @@ const Navbar = () => {
                     <img
                         src={assets.menu_icon}
                         alt="menu"
-                        className="w-6 h-6"
+                        className="w-6 h-6 dark:invert"
                     />
                 </button>
 
@@ -152,7 +181,7 @@ const Navbar = () => {
 
             {/* Mobile Menu */}
             {open && (
-                <div className="absolute top-[60px] left-0 w-full bg-white shadow-md py-4 px-6 flex flex-col gap-4 z-50 sm:hidden">
+                <div className="absolute top-[60px] left-0 w-full bg-white dark:bg-gray-900 dark:border-b dark:border-gray-800 dark:text-gray-200 shadow-md py-4 px-6 flex flex-col gap-4 z-50 sm:hidden">
 
                     <NavLink
                         to="/"

@@ -125,7 +125,7 @@ const AddProduct = () => {
                         placeholder="Type here"
                         value={name}
                         onChange={(e) => setName(e.target.value)}
-                        className="outline-none md:py-2.5 py-2 px-3 rounded border border-gray-500/40"
+                        className="outline-none md:py-2.5 py-2 px-3 rounded border border-gray-500/40 dark:border-gray-700 bg-white dark:bg-gray-900 dark:text-gray-100"
                         required
                     />
 
@@ -147,7 +147,7 @@ const AddProduct = () => {
                         placeholder="Type here"
                         value={description}
                         onChange={(e) => setDescription(e.target.value)}
-                        className="outline-none md:py-2.5 py-2 px-3 rounded border border-gray-500/40 resize-none"
+                        className="outline-none md:py-2.5 py-2 px-3 rounded border border-gray-500/40 dark:border-gray-700 bg-white dark:bg-gray-900 dark:text-gray-100 resize-none"
                     />
 
                 </div>
@@ -166,7 +166,7 @@ const AddProduct = () => {
                         id="category"
                         value={category}
                         onChange={(e) => setCategory(e.target.value)}
-                        className="outline-none md:py-2.5 py-2 px-3 rounded border border-gray-500/40"
+                        className="outline-none md:py-2.5 py-2 px-3 rounded border border-gray-500/40 dark:border-gray-700 bg-white dark:bg-gray-900 dark:text-gray-100"
                         required
                     >
                         <option value="">Select Category</option>
@@ -199,7 +199,7 @@ const AddProduct = () => {
                             placeholder="0"
                             value={price}
                             onChange={(e) => setPrice(e.target.value)}
-                            className="outline-none md:py-2.5 py-2 px-3 rounded border border-gray-500/40"
+                            className="outline-none md:py-2.5 py-2 px-3 rounded border border-gray-500/40 dark:border-gray-700 bg-white dark:bg-gray-900 dark:text-gray-100"
                             required
                         />
 
@@ -221,7 +221,7 @@ const AddProduct = () => {
                             placeholder="0"
                             value={offerPrice}
                             onChange={(e) => setOfferPrice(e.target.value)}
-                            className="outline-none md:py-2.5 py-2 px-3 rounded border border-gray-500/40"
+                            className="outline-none md:py-2.5 py-2 px-3 rounded border border-gray-500/40 dark:border-gray-700 bg-white dark:bg-gray-900 dark:text-gray-100"
                             required
                         />
 

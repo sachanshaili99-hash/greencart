@@ -17,6 +17,28 @@ export const AppContextProvider = ({ children }) => {
     const [products, setProducts] = useState([]);
     const [cartItems, setCartItems] = useState({});
     const [searchQuery, setSearchQuery] = useState("");
+    const [theme, setTheme] = useState(() => {
+        try {
+            const saved = localStorage.getItem('greencart-theme');
+            if (saved === 'dark' || saved === 'light') return saved;
+            return document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+        } catch {
+            return 'light';
+        }
+    });
+
+    const toggleTheme = () => {
+        setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+    };
+
+    useEffect(() => {
+        document.documentElement.classList.toggle('dark', theme === 'dark');
+        try {
+            localStorage.setItem('greencart-theme', theme);
+        } catch {
+            // ignore storage errors
+        }
+    }, [theme]);
 
     const skipNextCartSyncRef = useRef(true);
 
@@ -185,6 +207,8 @@ export const AppContextProvider = ({ children }) => {
         getCartCount,
         fetchProducts,
         fetchUser,
+        theme,
+        toggleTheme,
         axios: api,
     };
 

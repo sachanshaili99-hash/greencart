@@ -12,6 +12,7 @@ import ProductDetails from './pages/ProductDetails';
 import Cart from './pages/Cart';
 import AddAddress from './pages/AddAddress';
 import MyOrders from './pages/MyOrders';
+import ResetPassword from './pages/ResetPassword';
 import SellerLogin from './components/seller/SellerLogin';
 import SellerLayout from './pages/seller/SellerLayout';
 import AddProduct from './pages/seller/AddProduct';
@@ -24,16 +25,22 @@ const App = () => {
 
     const isSellerPath = location.pathname.toLowerCase().includes("seller");
 
-    const { showUserLogin, isSeller } = useAppContext();
+    const { showUserLogin, isSeller, theme } = useAppContext();
 
     return (
-        <div className='text-default min-h-screen text-gray-700 bg-white'>
+        <div className='text-default min-h-screen text-gray-700 bg-white dark:bg-gray-950 dark:text-gray-100 transition-colors'>
 
             {!isSellerPath && <Navbar />}
 
             {showUserLogin && <Login />}
 
-            <Toaster />
+            <Toaster
+                toastOptions={{
+                    style: theme === 'dark'
+                        ? { background: '#1f2937', color: '#f3f4f6', border: '1px solid #374151' }
+                        : undefined,
+                }}
+            />
 
             <div className={isSellerPath ? "" : "px-6 md:px-16 lg:px-24 xl:px-32"}>
 
@@ -52,6 +59,8 @@ const App = () => {
                     <Route path="/add-address" element={<AddAddress />} />
 
                     <Route path="/my-orders" element={<MyOrders />} />
+
+                    <Route path="/reset-password/:token" element={<ResetPassword />} />
 
                     {/* Seller Routes */}
                     <Route

@@ -153,7 +153,7 @@ const Cart = () => {
                         </span>
                     </h1>
 
-                    <div className="grid grid-cols-[2fr_1fr_1fr] text-gray-500 text-sm md:text-base font-medium pb-4 border-b">
+                    <div className="grid grid-cols-[2fr_1fr_1fr] text-gray-500 dark:text-gray-400 text-sm md:text-base font-medium pb-4 border-b dark:border-gray-700">
                         <p>Product Details</p>
                         <p className="text-center">Subtotal</p>
                         <p className="text-center">Action</p>
@@ -170,7 +170,7 @@ const Cart = () => {
                             return (
                                 <div
                                     key={productId}
-                                    className="grid grid-cols-[2fr_1fr_1fr] items-center text-sm md:text-base py-5 border-b"
+                                    className="grid grid-cols-[2fr_1fr_1fr] items-center text-sm md:text-base py-5 border-b dark:border-gray-700"
                                 >
 
                                     {/* Product Details */}
@@ -187,7 +187,7 @@ const Cart = () => {
                                                 );
                                                 window.scrollTo(0, 0);
                                             }}
-                                            className="w-16 h-16 md:w-24 md:h-24 flex items-center justify-center border rounded overflow-hidden cursor-pointer"
+                                            className="w-16 h-16 md:w-24 md:h-24 flex items-center justify-center border dark:border-gray-700 bg-white dark:bg-gray-900 rounded overflow-hidden cursor-pointer"
                                         >
                                             <img
                                                 src={resolveImage(productImage)}
@@ -197,16 +197,16 @@ const Cart = () => {
                                         </div>
 
                                         <div>
-                                            <p className="font-medium text-gray-800">
+                                            <p className="font-medium text-gray-800 dark:text-gray-100">
                                                 {product.name}
                                             </p>
 
-                                            <p className="text-xs text-gray-500 mt-1">
+                                            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
                                                 Weight: {product.weight || "N/A"}
                                             </p>
 
                                             <div className="flex items-center gap-2 mt-2">
-                                                <p className="text-xs text-gray-500">
+                                                <p className="text-xs text-gray-500 dark:text-gray-400">
                                                     Qty:
                                                 </p>
 
@@ -218,7 +218,7 @@ const Cart = () => {
                                                             Number(e.target.value)
                                                         )
                                                     }
-                                                    className="border rounded px-2 py-1 outline-none"
+                                                    className="border dark:border-gray-700 bg-white dark:bg-gray-800 dark:text-gray-100 rounded px-2 py-1 outline-none"
                                                 >
                                                     {Array.from(
                                                         {
@@ -261,7 +261,7 @@ const Cart = () => {
                                             <img
                                                 src={assets.remove_icon}
                                                 alt="Remove"
-                                                className="w-6 h-6"
+                                                className="w-6 h-6 rounded-full dark:bg-white dark:p-0.5"
                                             />
                                         </button>
                                     </div>
@@ -271,7 +271,7 @@ const Cart = () => {
                         })
 
                     ) : (
-                        <p className="text-center text-gray-500 py-12">
+                        <p className="text-center text-gray-500 dark:text-gray-400 py-12">
                             Your cart is empty.
                         </p>
                     )}
@@ -297,13 +297,13 @@ const Cart = () => {
 
                 {/* RIGHT SIDE - ORDER SUMMARY */}
 
-                <div className="w-full md:max-w-[360px] md:min-w-[320px] h-fit bg-gray-50 p-5 border border-gray-300">
+                <div className="w-full md:max-w-[360px] md:min-w-[320px] h-fit bg-gray-50 dark:bg-gray-900 p-5 border border-gray-300 dark:border-gray-700">
 
                     <h2 className="text-xl font-medium">
                         Order Summary
                     </h2>
 
-                    <hr className="border-gray-300 my-5" />
+                    <hr className="border-gray-300 dark:border-gray-700 my-5" />
 
                     {/* Delivery Address */}
 
@@ -314,7 +314,7 @@ const Cart = () => {
 
                         <div className="relative flex justify-between items-start mt-2 gap-2">
 
-                            <p className="text-gray-500 text-sm">
+                            <p className="text-gray-500 dark:text-gray-400 text-sm">
                                 {selectedAddress
                                     ? [
                                         selectedAddress.street,
@@ -335,7 +335,7 @@ const Cart = () => {
                             </button>
 
                             {showAddress && (
-                                <div className="absolute z-20 top-8 left-0 bg-white border border-gray-300 text-sm w-full shadow-md">
+                                <div className="absolute z-20 top-8 left-0 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 text-sm w-full shadow-md">
 
                                     {(addresses || []).map((address, index) => (
                                         <p
@@ -344,7 +344,7 @@ const Cart = () => {
                                                 setSelectedAddress(address);
                                                 setShowAddress(false);
                                             }}
-                                            className="text-gray-600 p-3 hover:bg-gray-100 cursor-pointer"
+                                            className="text-gray-600 dark:text-gray-200 p-3 hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer"
                                         >
                                             {[
                                                 address.street,
@@ -378,7 +378,7 @@ const Cart = () => {
                             onChange={(e) =>
                                 setPaymentOption(e.target.value)
                             }
-                            className="w-full border border-gray-300 bg-white px-3 py-2 mt-2 outline-none"
+                            className="w-full border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 dark:text-gray-100 px-3 py-2 mt-2 outline-none"
                         >
                             <option value="COD">
                                 Cash On Delivery
@@ -390,11 +390,11 @@ const Cart = () => {
                         </select>
                     </div>
 
-                    <hr className="border-gray-300" />
+                    <hr className="border-gray-300 dark:border-gray-700" />
 
                     {/* Price Details */}
 
-                    <div className="text-gray-500 mt-4 space-y-3">
+                    <div className="text-gray-500 dark:text-gray-400 mt-4 space-y-3">
 
                         <p className="flex justify-between">
                             <span>Price</span>
@@ -403,7 +403,7 @@ const Cart = () => {
 
                         <p className="flex justify-between">
                             <span>Shipping Fee</span>
-                            <span className="text-green-600">Free</span>
+                            <span className="text-green-600 dark:text-green-400">Free</span>
                         </p>
 
                         <p className="flex justify-between">
@@ -411,9 +411,9 @@ const Cart = () => {
                             <span>{currency}{tax.toFixed(2)}</span>
                         </p>
 
-                        <hr className="border-gray-300" />
+                        <hr className="border-gray-300 dark:border-gray-700" />
 
-                        <p className="flex justify-between text-lg font-medium text-gray-800">
+                        <p className="flex justify-between text-lg font-medium text-gray-800 dark:text-gray-100">
                             <span>Total Amount:</span>
                             <span>
                                 {currency}

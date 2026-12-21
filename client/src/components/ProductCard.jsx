@@ -10,13 +10,13 @@ const ProductCard= ({product}) => {
    
     return product && (
         <div onClick={()=> {navigate(`/products/${product.category.toLowerCase()}/${product._id}`); scrollTo(0,0)}}
-        className="border border-gray-500/20 rounded-md md:px-4 px-3 py-2 bg-white min-w-56 max-w-56 w-full">
+        className="border border-gray-500/20 dark:border-gray-700 rounded-md md:px-4 px-3 py-2 bg-white dark:bg-gray-900 min-w-56 max-w-56 w-full">
             <div className="group cursor-pointer flex items-center justify-center px-2">
                 <img className="group-hover:scale-105 transition max-w-26 md:max-w-36" src={resolveImage(product.image[0])} alt={product.name} />
             </div>
-            <div className="text-gray-500/60 text-sm">
+            <div className="text-gray-500/60 dark:text-gray-400 text-sm">
                 <p>{product.category}</p>
-                <p className="text-gray-700 font-medium text-lg truncate w-full">{product.name}</p>
+                <p className="text-gray-700 dark:text-gray-100 font-medium text-lg truncate w-full">{product.name}</p>
                 <div className="flex items-center gap-0.5">
                     {Array(5).fill('').map((_, i) => (
                         
@@ -32,7 +32,7 @@ const ProductCard= ({product}) => {
                 </div>
                 <div className="flex items-end justify-between mt-3">
                     <p className="md:text-xl text-base font-medium text-primary">
-                        {currency}{product.offerPrice}{" "} <span className="text-gray-500/60 md:text-sm text-xs line-through">{currency}{product.price}</span>
+                        {currency}{product.offerPrice}{" "} <span className="text-gray-500/60 dark:text-gray-400 md:text-sm text-xs line-through">{currency}{product.price}</span>
                     </p>
                     <div onClick={(e) => { e.stopPropagation(); }} className="text-primary">
                         {!cartItems[product._id] ? (

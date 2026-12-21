@@ -34,11 +34,11 @@ const BottomBanner = () => {
                             />
 
                             <div className='flex items-center gap-3'>
-                                <h3 className='text-lg md:text-xl font-semibold whitespace-nowrap'>
+                                <h3 className='text-lg md:text-xl font-semibold whitespace-nowrap dark:text-gray-900'>
                                     {feature.title}
                                 </h3>
 
-                                <p className='text-gray-500/70 text-xs md:text-sm'>
+                                <p className='text-gray-500/70 dark:text-gray-700 text-xs md:text-sm'>
                                     {feature.description}
                                 </p>
                             </div>

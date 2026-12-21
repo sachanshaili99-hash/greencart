@@ -46,7 +46,7 @@ const ProductDetails = () => {
         <div className="mt-12">
 
             {/* Breadcrumb */}
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-gray-500 dark:text-gray-400">
                 <Link to="/">Home</Link> /
                 <Link to="/products"> Products</Link> /
                 <Link to={'/products/' + product.category.toLowerCase()}>
@@ -71,7 +71,7 @@ const ProductDetails = () => {
                                 <div
                                     key={index}
                                     onClick={() => setThumbnail(image)}
-                                    className="border max-w-24 border-gray-500/30 rounded overflow-hidden cursor-pointer"
+                                    className="border max-w-24 border-gray-500/30 dark:border-gray-700 rounded overflow-hidden cursor-pointer bg-white dark:bg-gray-900"
                                 >
                                     <img
                                         src={resolveImage(image)}
@@ -83,7 +83,7 @@ const ProductDetails = () => {
 
                         </div>
 
-                        <div className="border border-gray-500/30 max-w-100 rounded overflow-hidden">
+                        <div className="border border-gray-500/30 dark:border-gray-700 max-w-100 rounded overflow-hidden bg-white dark:bg-gray-900">
                             <img
                                 src={resolveImage(thumbnail || product.image[0])}
                                 alt="Selected product"
@@ -125,7 +125,7 @@ const ProductDetails = () => {
                     {/* Price */}
                     <div className="mt-6">
 
-                        <p className="text-gray-500/70 line-through">
+                        <p className="text-gray-500/70 dark:text-gray-400 line-through">
                             MRP: {currency}{product.price}
                         </p>
 
@@ -133,7 +133,7 @@ const ProductDetails = () => {
                             MRP: {currency}{product.offerPrice}
                         </p>
 
-                        <span className="text-gray-500/70 text-sm">
+                        <span className="text-gray-500/70 dark:text-gray-400 text-sm">
                             (Inclusive of all taxes)
                         </span>
 
@@ -144,7 +144,7 @@ const ProductDetails = () => {
                         About Product
                     </p>
 
-                    <ul className="list-disc ml-4 text-gray-500/70">
+                    <ul className="list-disc ml-4 text-gray-500/70 dark:text-gray-300">
                         {product.description.map((desc, index) => (
                             <li key={index}>{desc}</li>
                         ))}
@@ -155,7 +155,7 @@ const ProductDetails = () => {
 
                         <button
                             onClick={() => addToCart(product._id)}
-                            className="w-full py-3.5 cursor-pointer font-medium bg-gray-100 text-gray-800 hover:bg-gray-200 transition"
+                            className="w-full py-3.5 cursor-pointer font-medium bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-100 hover:bg-gray-200 dark:hover:bg-gray-700 transition"
                         >
                             Add to Cart
                         </button>
