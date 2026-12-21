@@ -1,13 +1,30 @@
 import React, { useEffect, useState } from 'react'
+import toast from 'react-hot-toast'
 import { useAppContext } from '../../context/AppContext'
+
 const SellerLogin = () => {
-    const {isSeller, setIsSeller, navigate} = useAppContext()
+    const {isSeller, setIsSeller, navigate, axios} = useAppContext()
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
+    const [submitting, setSubmitting] = useState(false);
 
     const onSubmitHandler = async (event)=>{
         event.preventDefault();
-        setIsSeller(true)
+        setSubmitting(true);
+        try {
+            const { data } = await axios.post('/api/seller/login', { email, password });
+            if (data.success) {
+                setIsSeller(true);
+                toast.success(data.message || 'Seller logged in');
+                navigate("/seller");
+            } else {
+                toast.error(data.message || 'Invalid credentials');
+            }
+        } catch (error) {
+            toast.error(error.response?.data?.message || 'Seller login failed');
+        } finally {
+            setSubmitting(false);
+        }
     }
 
     useEffect(()=>{
@@ -35,7 +52,7 @@ const SellerLogin = () => {
                 className="border border-gray-200 rounded w-full p-2 mt-1 outline-primary"
                 required/>
             </div>
-            <button className="bg-primary text-white w-full py-2 rounded-md 
+            <button disabled={submitting} className="bg-primary text-white w-full py-2 rounded-md 
             cursor-pointer">Login</button>
             </div>
             </form>

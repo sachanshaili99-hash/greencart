@@ -1,7 +1,11 @@
 import React, { useState } from 'react';
+import toast from 'react-hot-toast';
 import { assets, categories } from '../../assets/assets';
+import { useAppContext } from '../../context/AppContext';
 
 const AddProduct = () => {
+
+    const { axios, fetchProducts } = useAppContext();
 
     const [files, setFiles] = useState([]);
     const [name, setName] = useState('');
@@ -9,18 +13,52 @@ const AddProduct = () => {
     const [category, setCategory] = useState('');
     const [price, setPrice] = useState('');
     const [offerPrice, setOfferPrice] = useState('');
+    const [submitting, setSubmitting] = useState(false);
 
     const onSubmitHandler = async (event) => {
         event.preventDefault();
 
-        console.log({
-            files,
-            name,
-            description,
-            category,
-            price,
-            offerPrice
-        });
+        const selectedFiles = files.filter(Boolean);
+        if (selectedFiles.length === 0) {
+            toast.error('Please select at least one product image');
+            return;
+        }
+
+        setSubmitting(true);
+        try {
+            const productData = {
+                name,
+                description: description.split('\n').map((s) => s.trim()).filter(Boolean),
+                category,
+                price: Number(price),
+                offerPrice: Number(offerPrice),
+            };
+
+            const formData = new FormData();
+            formData.append('productData', JSON.stringify(productData));
+            selectedFiles.forEach((file) => {
+                formData.append('images', file);
+            });
+
+            const { data } = await axios.post('/api/product/add', formData);
+
+            if (data.success) {
+                toast.success(data.message || 'Product added');
+                setName('');
+                setDescription('');
+                setCategory('');
+                setPrice('');
+                setOfferPrice('');
+                setFiles([]);
+                fetchProducts();
+            } else {
+                toast.error(data.message || 'Failed to add product');
+            }
+        } catch (error) {
+            toast.error(error.response?.data?.message || 'Failed to add product');
+        } finally {
+            setSubmitting(false);
+        }
     };
 
     return (
@@ -194,6 +232,7 @@ const AddProduct = () => {
                 {/* Submit Button */}
                 <button
                     type="submit"
+                    disabled={submitting}
                     className="px-8 py-2.5 bg-green-600 text-white font-medium rounded cursor-pointer"
                 >
                     ADD

@@ -1,23 +1,41 @@
 import React from 'react'
+import toast from 'react-hot-toast'
 import { useAppContext } from '../context/AppContext'
 
 const Login = () => {
 
-    const { setShowUserLogin, setUser } = useAppContext()
+    const { setShowUserLogin, setUser, setCartItems, axios, navigate } = useAppContext()
 
     const [state, setState] = React.useState('login')
     const [name, setName] = React.useState('')
     const [email, setEmail] = React.useState('')
     const [password, setPassword] = React.useState('')
+    const [submitting, setSubmitting] = React.useState(false)
 
     const onSubmitHandler = async (event) => {
         event.preventDefault()
-        setUser({
-            email: "test@greatstack.dev",
-            name: "GreatStack"
-        })
-        setShowUserLogin(false)
-        // Authentication will be connected later.
+        setSubmitting(true)
+        try {
+            const payload = state === 'register'
+                ? { name, email, password }
+                : { email, password }
+
+            const { data } = await axios.post(`/api/user/${state}`, payload)
+
+            if (data.success) {
+                setUser(data.user)
+                setCartItems(data.user.cartItems || {})
+                setShowUserLogin(false)
+                toast.success(state === 'register' ? 'Account created' : 'Logged in')
+                navigate('/')
+            } else {
+                toast.error(data.message || 'Authentication failed')
+            }
+        } catch (error) {
+            toast.error(error.response?.data?.message || 'Authentication failed')
+        } finally {
+            setSubmitting(false)
+        }
     }
 
     return (
@@ -98,6 +116,7 @@ const Login = () => {
 
                 <button
                     type="submit"
+                    disabled={submitting}
                     className="bg-primary hover:bg-primary-dull transition-all text-white w-full py-2 rounded-md cursor-pointer"
                 >
                     {state === 'register' ? 'Create Account' : 'Login'}

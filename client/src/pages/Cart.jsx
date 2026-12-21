@@ -1,25 +1,56 @@
 import { useState, useEffect } from "react";
+import toast from "react-hot-toast";
 import { useAppContext } from "../context/AppContext";
-import { assets, dummyAddress } from "../assets/assets";
+import { assets } from "../assets/assets";
+import { resolveImage } from "../utils/resolveImage";
 
 const Cart = () => {
     const {
         products,
         currency,
         cartItems,
-        removeFromCart,
+        setCartItems,
         getCartCount,
         updateCartItem,
         navigate,
-        getCartAmount
+        getCartAmount,
+        user,
+        setShowUserLogin,
+        axios
     } = useAppContext();
 
     const [cartArray, setCartArray] = useState([]);
+    const [addresses, setAddresses] = useState([]);
     const [showAddress, setShowAddress] = useState(false);
-    const [selectedAddress, setSelectedAddress] = useState(
-        dummyAddress?.length > 0 ? dummyAddress[0] : null
-    );
+    const [selectedAddress, setSelectedAddress] = useState(null);
     const [paymentOption, setPaymentOption] = useState("COD");
+    const [placingOrder, setPlacingOrder] = useState(false);
+
+    // Fetch saved addresses for logged-in user
+    const getUserAddresses = async () => {
+        try {
+            const { data } = await axios.get("/api/address/get");
+            if (data.success) {
+                setAddresses(data.addresses || []);
+                if (data.addresses?.length > 0) {
+                    setSelectedAddress(data.addresses[0]);
+                } else {
+                    setSelectedAddress(null);
+                }
+            }
+        } catch (error) {
+            toast.error(error.response?.data?.message || "Failed to load addresses");
+        }
+    };
+
+    useEffect(() => {
+        if (user) {
+            getUserAddresses();
+        } else {
+            setAddresses([]);
+            setSelectedAddress(null);
+        }
+    }, [user]);
 
     // Get cart products
     useEffect(() => {
@@ -48,7 +79,59 @@ const Cart = () => {
     }, [products, cartItems]);
 
     const placeOrder = async () => {
-        // Backend order functionality can be added later.
+        if (!user) {
+            toast.error("Please log in to place an order");
+            setShowUserLogin(true);
+            return;
+        }
+
+        if (!selectedAddress) {
+            toast.error("Please select a delivery address");
+            return;
+        }
+
+        if (cartArray.length === 0) {
+            toast.error("Your cart is empty");
+            return;
+        }
+
+        setPlacingOrder(true);
+        try {
+            const items = cartArray.map((item) => ({
+                product: item._id,
+                quantity: item.quantity
+            }));
+
+            if (paymentOption === "COD") {
+                const { data } = await axios.post("/api/order/cod", {
+                    items,
+                    address: selectedAddress._id
+                });
+
+                if (data.success) {
+                    toast.success(data.message || "Order placed successfully");
+                    setCartItems({});
+                    navigate("/my-orders");
+                } else {
+                    toast.error(data.message || "Could not place order");
+                }
+            } else {
+                const { data } = await axios.post("/api/order/stripe", {
+                    items,
+                    address: selectedAddress._id
+                });
+
+                if (data.success && data.url) {
+                    window.location.replace(data.url);
+                } else {
+                    toast.error(data.message || "Could not start checkout");
+                }
+            }
+        } catch (error) {
+            toast.error(error.response?.data?.message || "Failed to place order");
+        } finally {
+            setPlacingOrder(false);
+        }
     };
 
     const totalAmount = getCartAmount() || 0;
@@ -107,7 +190,7 @@ const Cart = () => {
                                             className="w-16 h-16 md:w-24 md:h-24 flex items-center justify-center border rounded overflow-hidden cursor-pointer"
                                         >
                                             <img
-                                                src={productImage}
+                                                src={resolveImage(productImage)}
                                                 alt={product.name}
                                                 className="w-full h-full object-cover"
                                             />
@@ -171,7 +254,7 @@ const Cart = () => {
                                         <button
                                             type="button"
                                             onClick={() =>
-                                                removeFromCart(productId)
+                                                updateCartItem(productId, 0)
                                             }
                                             className="cursor-pointer"
                                         >
@@ -254,7 +337,7 @@ const Cart = () => {
                             {showAddress && (
                                 <div className="absolute z-20 top-8 left-0 bg-white border border-gray-300 text-sm w-full shadow-md">
 
-                                    {(dummyAddress || []).map((address, index) => (
+                                    {(addresses || []).map((address, index) => (
                                         <p
                                             key={index}
                                             onClick={() => {
@@ -344,7 +427,7 @@ const Cart = () => {
 
                     <button
                         onClick={placeOrder}
-                        disabled={cartArray.length === 0}
+                        disabled={cartArray.length === 0 || placingOrder}
                         className="w-full py-3 mt-6 cursor-pointer bg-primary text-white font-medium hover:bg-primary-dull transition disabled:opacity-50"
                     >
                         {paymentOption === "COD"

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { NavLink } from 'react-router-dom'
 import { assets } from '../assets/assets'
+import toast from 'react-hot-toast'
 import { useAppContext } from '../context/AppContext'
 
 const Navbar = () => {
@@ -10,16 +11,30 @@ const Navbar = () => {
     const {
         user,
         setUser,
+        setCartItems,
         setShowUserLogin,
         navigate,
         setSearchQuery,
         searchQuery,
-        getCartCount
+        getCartCount,
+        axios
     } = useAppContext()
 
     const logout = async () => {
-        setUser(null)
-        navigate('/')
+        try {
+            const { data } = await axios.post('/api/user/logout')
+            if (data.success) {
+                toast.success(data.message || 'Logged out')
+            } else {
+                toast.error(data.message || 'Logout failed')
+            }
+        } catch (error) {
+            toast.error(error.response?.data?.message || 'Logout failed')
+        } finally {
+            setUser(null)
+            setCartItems({})
+            navigate('/')
+        }
     }
 
     useEffect(() => {

@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { assets } from '../assets/assets'
 import { useAppContext } from '../context/AppContext'
 import ProductCard from '../components/ProductCard'
+import { resolveImage } from '../utils/resolveImage'
 
 const ProductDetails = () => {
 
@@ -73,7 +74,7 @@ const ProductDetails = () => {
                                     className="border max-w-24 border-gray-500/30 rounded overflow-hidden cursor-pointer"
                                 >
                                     <img
-                                        src={image}
+                                        src={resolveImage(image)}
                                         alt={'Thumbnail ' + (index + 1)}
                                         className="w-full h-full object-cover"
                                     />
@@ -84,7 +85,7 @@ const ProductDetails = () => {
 
                         <div className="border border-gray-500/30 max-w-100 rounded overflow-hidden">
                             <img
-                                src={thumbnail || product.image[0]}
+                                src={resolveImage(thumbnail || product.image[0])}
                                 alt="Selected product"
                                 className="w-full h-full object-cover"
                             />

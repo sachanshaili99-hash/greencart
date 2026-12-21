@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom';
-import { createContext, useState, useContext, useEffect } from 'react';
-import { dummyProducts } from '../assets/assets';
+import { createContext, useState, useContext, useEffect, useRef } from 'react';
 import toast from 'react-hot-toast';
+import api from '../utils/api';
 
 export const AppContext = createContext();
 
@@ -18,13 +18,51 @@ export const AppContextProvider = ({ children }) => {
     const [cartItems, setCartItems] = useState({});
     const [searchQuery, setSearchQuery] = useState("");
 
+    const skipNextCartSyncRef = useRef(true);
+
     // Fetch Products
     const fetchProducts = async () => {
-        setProducts(dummyProducts);
+        try {
+            const { data } = await api.get('/api/product/list');
+            if (data.success) {
+                setProducts(data.products);
+            } else {
+                toast.error(data.message || 'Failed to load products');
+            }
+        } catch (error) {
+            toast.error(error.response?.data?.message || 'Failed to load products');
+        }
+    };
+
+    // Fetch User Auth Status
+    const fetchUser = async () => {
+        try {
+            const { data } = await api.get('/api/user/is-auth');
+            if (data.success) {
+                setUser(data.user);
+                skipNextCartSyncRef.current = true;
+                setCartItems(data.user.cartItems || {});
+            } else {
+                setUser(null);
+            }
+        } catch {
+            setUser(null);
+        }
+    };
+
+    // Fetch Seller Auth Status
+    const fetchSeller = async () => {
+        try {
+            const { data } = await api.get('/api/seller/is-auth');
+            setIsSeller(Boolean(data.success));
+        } catch {
+            setIsSeller(false);
+        }
     };
 
     // Add To Cart
     const addToCart = (itemId) => {
+        if (!itemId) return;
         let cartData = structuredClone(cartItems);
 
         if (cartData[itemId]) {
@@ -39,6 +77,7 @@ export const AppContextProvider = ({ children }) => {
 
     // Update Cart Item
     const updateCartItem = (itemId, quantity) => {
+        if (!itemId) return;
         let cartData = structuredClone(cartItems);
 
         if (quantity <= 0) {
@@ -51,11 +90,17 @@ export const AppContextProvider = ({ children }) => {
         toast.success("Cart Updated");
     };
 
-    // Remove From Cart
+    // Remove From Cart (decrement by 1 or delete if 1)
     const removeFromCart = (itemId) => {
+        if (!itemId) return;
         let cartData = structuredClone(cartItems);
 
-        delete cartData[itemId];
+        if (cartData[itemId]) {
+            cartData[itemId] -= 1;
+            if (cartData[itemId] <= 0) {
+                delete cartData[itemId];
+            }
+        }
 
         setCartItems(cartData);
         toast.success("Removed from cart");
@@ -86,13 +131,37 @@ export const AppContextProvider = ({ children }) => {
             }
         }
 
-        return totalAmount;
+        return Math.round(totalAmount * 100) / 100;
     };
 
-    // Fetch Products When App Loads
+    // Load initial data when app loads
     useEffect(() => {
         fetchProducts();
+        fetchUser();
+        fetchSeller();
     }, []);
+
+    // Persist cart updates to MongoDB for logged-in users
+    useEffect(() => {
+        if (!user) return;
+        if (skipNextCartSyncRef.current) {
+            skipNextCartSyncRef.current = false;
+            return;
+        }
+
+        const updateCart = async () => {
+            try {
+                const { data } = await api.post('/api/cart/update', { cartItems });
+                if (!data.success) {
+                    toast.error(data.message || 'Could not sync cart');
+                }
+            } catch (error) {
+                toast.error(error.response?.data?.message || 'Could not sync cart');
+            }
+        };
+
+        updateCart();
+    }, [cartItems, user]);
 
     const value = {
         navigate,
@@ -109,10 +178,14 @@ export const AppContextProvider = ({ children }) => {
         updateCartItem,
         removeFromCart,
         cartItems,
+        setCartItems,
         searchQuery,
         setSearchQuery,
         getCartAmount,
-        getCartCount
+        getCartCount,
+        fetchProducts,
+        fetchUser,
+        axios: api,
     };
 
     return (
