@@ -46,43 +46,49 @@ const Navbar = () => {
     }, [searchQuery])
 
     return (
-        <nav className="flex items-center justify-between px-6 md:px-16 lg:px-24 xl:px-32 py-4 border-b border-gray-300 dark:border-gray-800 bg-white dark:bg-gray-900 transition-colors relative">
+        <nav className="flex items-center justify-between gap-3 md:gap-4 px-4 sm:px-6 md:px-6 lg:px-12 xl:px-20 py-4 border-b border-gray-300 dark:border-gray-800 bg-white dark:bg-gray-900 transition-colors relative">
 
             {/* Logo */}
-            <NavLink to="/" onClick={() => setOpen(false)}>
+            <NavLink to="/" onClick={() => setOpen(false)} className="shrink-0">
                 <img
                     src={assets.logo}
                     alt="logo"
-                    className="h-9 dark:bg-white dark:px-2 dark:py-0.5 dark:rounded-md"
+                    className="h-8 sm:h-9 dark:bg-white dark:px-2 dark:py-0.5 dark:rounded-md"
                 />
             </NavLink>
 
             {/* Desktop Menu */}
-            <div className="hidden sm:flex items-center gap-8 dark:text-gray-200">
-                <NavLink to="/">Home</NavLink>
-                <NavLink to="/products">All Products</NavLink>
-                <NavLink to="/contact">Contact</NavLink>
+            <div className="hidden md:flex items-center gap-3.5 lg:gap-5 xl:gap-7 text-sm xl:text-base whitespace-nowrap shrink-0 dark:text-gray-200">
+                <NavLink to="/" className="whitespace-nowrap">Home</NavLink>
+                <NavLink to="/products" className="whitespace-nowrap">All Products</NavLink>
+                <NavLink to="/contact" className="whitespace-nowrap">Contact</NavLink>
+                <NavLink
+                    to="/seller"
+                    className="whitespace-nowrap px-3.5 py-1.5 rounded-full border border-primary text-primary hover:bg-primary hover:text-white text-xs xl:text-sm font-medium transition-colors"
+                >
+                    Seller Login
+                </NavLink>
             </div>
 
             {/* Search */}
-            <div className="hidden lg:flex items-center gap-2 border border-gray-300 dark:border-gray-700 dark:bg-gray-800 px-3 rounded-full">
+            <div className="hidden lg:flex items-center gap-2 border border-gray-300 dark:border-gray-700 dark:bg-gray-800 px-3 rounded-full w-44 xl:w-56 min-w-0 shrink">
                 <input
                     onChange={(e) => setSearchQuery(e.target.value)}
                     value={searchQuery}
                     type="text"
                     placeholder="Search products"
-                    className="py-1.5 w-full bg-transparent outline-none placeholder-gray-500 dark:placeholder-gray-400 dark:text-gray-100"
+                    className="py-1.5 w-full min-w-0 bg-transparent outline-none text-sm placeholder-gray-500 dark:placeholder-gray-400 dark:text-gray-100"
                 />
 
                 <img
                     src={assets.search_icon}
                     alt="search"
-                    className="w-4 h-4 dark:invert"
+                    className="w-4 h-4 shrink-0 dark:invert"
                 />
             </div>
 
             {/* Cart, Theme Toggle and Login */}
-            <div className="flex items-center gap-5">
+            <div className="flex items-center gap-3 sm:gap-4 shrink-0">
 
                 {/* Theme Toggle */}
                 <button
@@ -158,7 +164,7 @@ const Navbar = () => {
                 ) : (
                     <button
                         onClick={() => setShowUserLogin(true)}
-                        className="cursor-pointer px-6 py-2 bg-primary text-white rounded-full"
+                        className="cursor-pointer whitespace-nowrap px-4 sm:px-6 py-2 bg-primary text-white rounded-full text-sm sm:text-base"
                     >
                         Login
                     </button>
@@ -167,7 +173,7 @@ const Navbar = () => {
                 {/* Mobile Menu Button */}
                 <button
                     onClick={() => setOpen(!open)}
-                    className="sm:hidden"
+                    className="md:hidden shrink-0"
                     aria-label="Menu"
                 >
                     <img
@@ -181,7 +187,7 @@ const Navbar = () => {
 
             {/* Mobile Menu */}
             {open && (
-                <div className="absolute top-[60px] left-0 w-full bg-white dark:bg-gray-900 dark:border-b dark:border-gray-800 dark:text-gray-200 shadow-md py-4 px-6 flex flex-col gap-4 z-50 sm:hidden">
+                <div className="absolute top-[60px] left-0 w-full bg-white dark:bg-gray-900 dark:border-b dark:border-gray-800 dark:text-gray-200 shadow-md py-4 px-6 flex flex-col gap-4 z-50 md:hidden">
 
                     <NavLink
                         to="/"
@@ -202,6 +208,14 @@ const Navbar = () => {
                         onClick={() => setOpen(false)}
                     >
                         Contact
+                    </NavLink>
+
+                    <NavLink
+                        to="/seller"
+                        onClick={() => setOpen(false)}
+                        className="w-fit px-4 py-1.5 rounded-full border border-primary text-primary hover:bg-primary hover:text-white text-sm font-medium transition-colors"
+                    >
+                        Seller Login
                     </NavLink>
 
                 </div>
